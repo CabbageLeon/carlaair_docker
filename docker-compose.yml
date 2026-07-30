@@ -1,0 +1,103 @@
+# ── 共享配置（顶层扩展，不作为服务启动） ──────
+x-carlaair-base: &carlaair-base
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: carlaair:v0.1.7
+  runtime: nvidia
+
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            count: 1
+            capabilities: [gpu, compute, graphics]
+
+  network_mode: host
+  shm_size: '16gb'
+
+  environment:
+    - DISPLAY=${DISPLAY:-:0}
+    - XDG_RUNTIME_DIR=/tmp
+    - RENDER_MODE=${RENDER_MODE:--windowed -ResX=1280 -ResY=720 -opengl4}
+    - NVIDIA_DRIVER_CAPABILITIES=all
+
+  volumes:
+    - carlaair_project:/workspace
+    - ./src:/workspace/src
+    - /tmp/.X11-unix:/tmp/.X11-unix:ro
+    - /dev/dri:/dev/dri
+    - ./docker/entrypoint.sh:/entrypoint.sh:ro
+
+  stdin_open: true
+  tty: true
+
+services:
+  # ── 实例 1-5 ─────────────────────────────────
+  carla1:
+    <<: *carlaair-base
+    container_name: carla1
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - XDG_RUNTIME_DIR=/tmp
+      - RENDER_MODE=${RENDER_MODE:--windowed -ResX=1280 -ResY=720 -opengl4}
+      - CARLA_PORT=2000
+      - AIRSIM_PORT=41451
+      - NVIDIA_DRIVER_CAPABILITIES=all
+    command: ["${MAP:-Town10HD_Opt}"]
+
+  carla2:
+    <<: *carlaair-base
+    container_name: carla2
+    profiles: ["multi"]
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - XDG_RUNTIME_DIR=/tmp
+      - RENDER_MODE=${RENDER_MODE:--windowed -ResX=1280 -ResY=720 -opengl4}
+      - CARLA_PORT=3000
+      - AIRSIM_PORT=51451
+      - NVIDIA_DRIVER_CAPABILITIES=all
+    command: ["${MAP:-Town10HD_Opt}"]
+
+  carla3:
+    <<: *carlaair-base
+    container_name: carla3
+    profiles: ["multi"]
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - XDG_RUNTIME_DIR=/tmp
+      - RENDER_MODE=${RENDER_MODE:--windowed -ResX=1280 -ResY=720 -opengl4}
+      - CARLA_PORT=4000
+      - AIRSIM_PORT=61451
+      - NVIDIA_DRIVER_CAPABILITIES=all
+    command: ["${MAP:-Town10HD_Opt}"]
+
+  carla4:
+    <<: *carlaair-base
+    container_name: carla4
+    profiles: ["multi"]
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - XDG_RUNTIME_DIR=/tmp
+      - RENDER_MODE=${RENDER_MODE:--windowed -ResX=1280 -ResY=720 -opengl4}
+      - CARLA_PORT=5000
+      - AIRSIM_PORT=71451
+      - NVIDIA_DRIVER_CAPABILITIES=all
+    command: ["${MAP:-Town10HD_Opt}"]
+
+  carla5:
+    <<: *carlaair-base
+    container_name: carla5
+    profiles: ["multi"]
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - XDG_RUNTIME_DIR=/tmp
+      - RENDER_MODE=${RENDER_MODE:--windowed -ResX=1280 -ResY=720 -opengl4}
+      - CARLA_PORT=6000
+      - AIRSIM_PORT=81451
+      - NVIDIA_DRIVER_CAPABILITIES=all
+    command: ["${MAP:-Town10HD_Opt}"]
+
+volumes:
+  carlaair_project:
